@@ -16,3 +16,6 @@ client/.venv/
 
 # OS
 .DS_Store
+
+# Claude
+.claude/worktrees/
