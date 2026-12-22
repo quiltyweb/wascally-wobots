@@ -1,0 +1,8 @@
+# gdlint config. Only the keys below differ from gdtoolkit's defaults.
+# Directory names (at any depth) skipped when scanning a directory:
+# addons/ is third-party code; .venv/ and .godot/ are local tool output.
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  .venv: null
+  addons: null

@@ -3,8 +3,11 @@ COMPOSE ?= docker compose
 COMPOSE_FILE := deploy/docker-compose.yml
 # Must match the heroiclabs/nakama image tag in deploy/docker-compose.yml.
 NAKAMA_VERSION := 3.41.0
+# gdtoolkit (gdlint, gdformat) comes from client/.venv if it exists, else from PATH.
+CLIENT_VENV := client/.venv
+GDTOOLKIT_BIN := $(if $(wildcard $(CLIENT_VENV)/bin/gdlint),$(CURDIR)/$(CLIENT_VENV)/bin/,)
 
-.PHONY: build-server up down logs test
+.PHONY: build-server up down logs test client-venv lint-client
 
 build-server:
 	docker run --rm -w /builder -v $(CURDIR)/server:/builder \
@@ -26,3 +29,11 @@ deploy/.env:
 
 test:
 	cd server && go test ./...
+
+client-venv:
+	python3 -m venv $(CLIENT_VENV)
+	$(CLIENT_VENV)/bin/pip install -r client/requirements-dev.txt
+
+# Runs from client/ so client/gdlintrc and client/gdformatrc apply (they skip addons/).
+lint-client:
+	cd client && $(GDTOOLKIT_BIN)gdlint . && $(GDTOOLKIT_BIN)gdformat --check .
