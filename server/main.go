@@ -1,3 +1,5 @@
+// Command backend is the Wascally Wobots game logic, built as a Go plugin
+// that Nakama loads at startup.
 package main
 
 import (
@@ -10,7 +12,7 @@ import (
 )
 
 // InitModule is called by Nakama when it loads the plugin.
-func InitModule(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.NakamaModule, initializer runtime.Initializer) error {
+func InitModule(_ context.Context, logger runtime.Logger, _ *sql.DB, _ runtime.NakamaModule, initializer runtime.Initializer) error {
 	if err := initializer.RegisterRpc("hello", rpc.Hello); err != nil {
 		return err
 	}
