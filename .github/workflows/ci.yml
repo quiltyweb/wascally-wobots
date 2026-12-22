@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Must match the Godot version in README.md.
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: client/requirements-dev.txt
+
+      - name: Install gdtoolkit
+        run: make client-venv
+
+      - name: Install Godot
+        run: |
+          name="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${name}.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/$name" >> "$GITHUB_ENV"
+
+      # The steps below run even if an earlier one fails, so every result is reported.
+      - name: Server tests
+        if: ${{ !cancelled() }}
+        run: make test
+
+      - name: Server lint
+        if: ${{ !cancelled() }}
+        run: make lint-server
+
+      - name: Client tests
+        if: ${{ !cancelled() }}
+        run: make test-client GODOT="$GODOT"
+
+      - name: Client lint
+        if: ${{ !cancelled() }}
+        run: make lint-client
