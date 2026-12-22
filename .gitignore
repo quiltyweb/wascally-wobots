@@ -11,5 +11,11 @@ server/build/
 # Local environment
 .env
 
+# Python venv for gdtoolkit (make client-venv)
+client/.venv/
+
 # OS
 .DS_Store
+
+# Claude
+.claude/worktrees/

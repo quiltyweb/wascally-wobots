@@ -8,7 +8,8 @@ import (
 )
 
 func TestHelloGreetsCaller(t *testing.T) {
-	ctx := context.WithValue(context.Background(), runtime.RUNTIME_CTX_USER_ID, "user-123")
+	// Nakama itself stores the user ID under this plain string key, so the test must too.
+	ctx := context.WithValue(context.Background(), runtime.RUNTIME_CTX_USER_ID, "user-123") //nolint:staticcheck // SA1029: key type is defined by Nakama
 
 	got, err := Hello(ctx, nil, nil, nil, "")
 	if err != nil {

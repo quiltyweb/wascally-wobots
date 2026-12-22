@@ -17,7 +17,7 @@ type helloResponse struct {
 }
 
 // Hello greets the calling user by their user ID.
-func Hello(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.NakamaModule, payload string) (string, error) {
+func Hello(ctx context.Context, _ runtime.Logger, _ *sql.DB, _ runtime.NakamaModule, _ string) (string, error) {
 	userID, ok := ctx.Value(runtime.RUNTIME_CTX_USER_ID).(string)
 	if !ok || userID == "" {
 		return "", runtime.NewError("hello must be called by an authenticated user", codeUnauthenticated)
