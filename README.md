@@ -23,6 +23,8 @@ colima start
 docker compose version
 ```
 
+Versions used so far: Godot **4.7.2** (standard build, not .NET), Docker Compose 5.6.1 and Go 1.26 on the host. Go 1.27.1 is fetched automatically when needed (see Go notes below).
+
 Add this to `~/.docker/config.json`:
 
 ```json

@@ -65,59 +65,58 @@ Work top to bottom; each phase ends with something you can run.
 
 ### Phase 0 — Repository and tooling
 
-- [ ] Update the README with the goal of the skeleton.
-- [ ] Add a `.gitignore` covering Go build output, `*.so`, Godot's `.godot/` folder and `.env`.
-- [ ] Create the empty folders from the repository layout.
-- [ ] Install Docker and Docker Compose; confirm `docker compose version` runs.
-- [ ] Install Go; record the version in the README.
-- [ ] Install the latest stable Godot 4 (standard build, not .NET); record the version.
+- [x] Add a `.gitignore` covering Go build output, `*.so`, Godot's `.godot/` folder and `.env`.
+- [x] Create the empty folders from the repository layout.
+- [x] Install Docker and Docker Compose; confirm `docker compose version` runs.
+- [x] Install Go; record the version in the README.
+- [x] Install the latest stable Godot 4 (standard build, not .NET); record the version.
 
 ### Phase 1 — Nakama running locally
 
-- [ ] Choose one stable Nakama version and write it in the README.
-- [ ] Write `deploy/docker-compose.yml` with a `postgres` service (named volume, password from `.env`).
-- [ ] Add a `nakama` service pinned to the chosen version tag.
-- [ ] Give the `nakama` service an entrypoint that runs `nakama migrate up` before starting the server.
-- [ ] Expose ports 7350 (client API and socket) and 7351 (console).
-- [ ] Mount `./server/build` into the container at `/nakama/data/modules`.
-- [ ] Write `deploy/nakama/local.yml` with server key, console username/password and log level `DEBUG`.
-- [ ] Add a health check so Nakama waits for Postgres.
-- [ ] Run `docker compose up`; confirm the logs show the server started.
-- [ ] Log in to the console at `http://localhost:7351`.
-- [ ] Add `make up`, `make down` and `make logs` targets.
+- [x] Choose one stable Nakama version and write it in the README.
+- [x] Write `deploy/docker-compose.yml` with a `postgres` service (named volume, password from `.env`).
+- [x] Add a `nakama` service pinned to the chosen version tag.
+- [x] Give the `nakama` service an entrypoint that runs `nakama migrate up` before starting the server.
+- [x] Expose ports 7350 (client API and socket) and 7351 (console).
+- [x] Mount `./server/build` into the container at `/nakama/data/modules`.
+- [x] Write `deploy/nakama/local.yml` with server key, console username/password and log level `DEBUG`.
+- [x] Add a health check so Nakama waits for Postgres.
+- [x] Run `docker compose up`; confirm the logs show the server started.
+- [x] Log in to the console at `http://localhost:7351`.
+- [x] Add `make up`, `make down` and `make logs` targets.
 
 ### Phase 2 — Go plugin and hello RPC
 
-- [ ] Run `go mod init` in `server/`.
-- [ ] Add `github.com/heroiclabs/nakama-common` at the version that matches your Nakama release (check Nakama's release notes).
-- [ ] Write `main.go` with an `InitModule` function that logs "module loaded".
-- [ ] Write a `make build-server` target that builds with the `heroiclabs/nakama-pluginbuilder` image (same tag as Nakama) using `go build -buildmode=plugin -trimpath -o build/backend.so`.
-- [ ] Run `make build-server`; confirm `server/build/backend.so` exists.
-- [ ] Restart Nakama; confirm "module loaded" appears in the logs.
-- [ ] Deliberately mismatch a version once and note the error message in the README, so the next person recognises it.
-- [ ] `rpc/hello.go`: an RPC that returns `{"message":"Hello, <user id>"}` using the caller's user ID from the context.
-- [ ] Register it as `hello` in `InitModule`.
-- [ ] Rebuild and restart; call `hello` from the console's API explorer and confirm the reply.
-- [ ] Add `make test` running `go test ./...` in `server/` (runs on the host, no plugin build needed).
+- [x] Run `go mod init` in `server/`.
+- [x] Add `github.com/heroiclabs/nakama-common` at the version that matches your Nakama release (check Nakama's release notes).
+- [x] Write `main.go` with an `InitModule` function that logs "module loaded".
+- [x] Write a `make build-server` target that builds with the `heroiclabs/nakama-pluginbuilder` image (same tag as Nakama) using `go build -buildmode=plugin -trimpath -o build/backend.so`.
+- [x] Run `make build-server`; confirm `server/build/backend.so` exists.
+- [x] Restart Nakama; confirm "module loaded" appears in the logs.
+- [x] Deliberately mismatch a version once and note the error message in the README, so the next person recognises it.
+- [x] `rpc/hello.go`: an RPC that returns `{"message":"Hello, <user id>"}` using the caller's user ID from the context.
+- [x] Register it as `hello` in `InitModule`.
+- [x] Rebuild and restart; call `hello` from the console's API explorer and confirm the reply.
+- [x] Add `make test` running `go test ./...` in `server/` (runs on the host, no plugin build needed).
 
 ### Phase 3 — Godot client
 
-- [ ] Create a new Godot 4 project in `client/` using the Mobile renderer (mobile is the eventual target; run on desktop for now).
-- [ ] Enable the untyped-declaration warnings in Project Settings so missing type hints are flagged.
-- [ ] Install the official Nakama Godot addon into `addons/com.heroiclabs.nakama/` (version compatible with your Nakama server).
-- [ ] Enable the plugin; confirm the `Nakama` autoload appears.
-- [ ] Add `autoload/net.gd` as an autoload named `Net`.
-- [ ] `Net`: read server host, port, key and scheme from one config dictionary (local values only for now).
-- [ ] `Net`: create the client with `Nakama.create_client(...)`.
-- [ ] `Net`: generate a UUID on first launch and save it to `user://device_id`; reuse it afterwards.
-- [ ] `Net`: authenticate with `authenticate_device_async(device_id)`; on exception, show an error and stop.
-- [ ] `Net`: create the socket with `Nakama.create_socket_from(client)` and `connect_async(session)`.
-- [ ] `Net`: call `rpc_async(session, "hello", "")` and emit a typed signal with the `message` from the payload.
-- [ ] `scenes/main.tscn`: a `Label` that shows "Connecting…" and then the hello message (or the error).
-- [ ] Run the project; confirm the hello message appears and the device's user shows up in the Nakama console.
+- [x] Create a new Godot 4 project in `client/` using the Mobile renderer (mobile is the eventual target; run on desktop for now).
+- [x] Enable the untyped-declaration warnings in Project Settings so missing type hints are flagged.
+- [x] Install the official Nakama Godot addon into `addons/com.heroiclabs.nakama/` (version compatible with your Nakama server).
+- [x] Enable the plugin; confirm the `Nakama` autoload appears.
+- [x] Add `autoload/net.gd` as an autoload named `Net`.
+- [x] `Net`: read server host, port, key and scheme from one config dictionary (local values only for now).
+- [x] `Net`: create the client with `Nakama.create_client(...)`.
+- [x] `Net`: generate a UUID on first launch and save it to `user://device_id`; reuse it afterwards.
+- [x] `Net`: authenticate with `authenticate_device_async(device_id)`; on exception, show an error and stop.
+- [x] `Net`: create the socket with `Nakama.create_socket_from(client)` and `connect_async(session)`.
+- [x] `Net`: call `rpc_async(session, "hello", "")` and emit a typed signal with the `message` from the payload.
+- [x] `scenes/main.tscn`: a `Label` that shows "Connecting…" and then the hello message (or the error).
+- [x] Run the project; confirm the hello message appears and the device's user shows up in the Nakama console.
 
 ## Definition of done
 
-- [ ] `make up` and `make build-server` bring up a working server on a fresh machine using only the README.
-- [ ] `make test` runs (no tests yet is fine).
-- [ ] The Godot client on desktop authenticates, connects its socket and displays the reply from the `hello` RPC.
+- [x] `make up` and `make build-server` bring up a working server on a fresh machine using only the README.
+- [x] `make test` runs (no tests yet is fine).
+- [x] The Godot client on desktop authenticates, connects its socket and displays the reply from the `hello` RPC.
