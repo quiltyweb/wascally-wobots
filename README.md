@@ -6,7 +6,7 @@ A game of robots moving and mashing.
 
 ```
 wascally-wobots/
-├── Makefile        # build-server, up, down, logs, test
+├── Makefile        # build-server, up, down, logs, tests and linters
 ├── deploy/         # docker compose + nakama config (local only)
 ├── server/         # Go plugin for Nakama
 └── client/         # Godot project root
@@ -99,3 +99,41 @@ The window shows "Connecting…" and then `Hello, <user id>`, or an error if the
 The device's user appears under **Accounts** in the console.
 
 Static type hints are required: `debug/gdscript/warnings/untyped_declaration` is set to warn. The addon is excluded from these warnings.
+
+## Testing
+
+Every test suite and linter has a Make target. Run them from the repo root. CI (`.github/workflows/ci.yml`) runs the same four targets as separate steps on every pull request and every push to `main`.
+
+| What          | Command            | Tool                                    |
+| ------------- | ------------------ | --------------------------------------- |
+| Server tests  | `make test`        | `go test`                               |
+| Server lint   | `make lint-server` | golangci-lint v2.16.0                   |
+| Client tests  | `make test-client` | GUT 9.7.1 (headless Godot)              |
+| Client lint   | `make lint-client` | gdtoolkit 4.8.0 (`gdlint`, `gdformat`)  |
+
+### Server
+
+`make lint-server` runs golangci-lint through `go run` at the version pinned in the `Makefile`, so there's nothing to install. The first run takes about 25 seconds while it builds; after that it comes from the Go cache. The config is in `server/.golangci.yml`; it includes the gofmt and goimports formatting checks. golangci-lint is deliberately kept out of `server/go.mod`, because the plugin's dependencies must match Nakama's exactly (see above).
+
+To fix formatting:
+
+```sh
+cd server && go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 fmt
+```
+
+### Client
+
+The client tests use [GUT](https://github.com/bitwes/Gut), which is vendored in `client/addons/gut/`. The tests live in `client/test/`, and files must be named `test_*.gd`. `make test-client` first runs `godot --headless --path client --import`, because a fresh checkout has no `.godot/` cache, and without it the run silently finds nothing. Set `GODOT=/path/to/godot` to use a different Godot binary. A test file that fails to load, or a run with no tests, fails the build (see `client/test/post_run_hook.gd`).
+
+The client linters need a one-time setup. It creates a Python venv in `client/.venv` with the pinned gdtoolkit:
+
+```sh
+make client-venv
+make lint-client
+```
+
+`client/addons/` is excluded from linting (see `client/gdlintrc` and `client/gdformatrc`). To fix formatting:
+
+```sh
+cd client && .venv/bin/gdformat .
+```
